@@ -22,10 +22,12 @@ jobs:
           EOF
       - run: |
           ./gradlew assembleProDebug || {
-            echo "=== ANDROID MANIFEST PLACEHOLDERS ==="
-            grep -oE '<[a-zA-Z0-9_]+>' app/src/main/AndroidManifest.xml || true
-            echo "=== MANIFEST MERGER LOGS ==="
-            find app/build -name "*manifest*merger*.txt" -exec head -n 100 {} + || true
+            echo "=== MANIFEST LINES 140-170 ==="
+            sed -n '140,170p' app/src/main/AndroidManifest.xml || true
+            echo "=== MANIFEST PLACEHOLDERS IN BUILD FILE ==="
+            grep -rn -C 5 "manifestPlaceholders" app/ || true
+            echo "=== ALL MANIFEST FILES IN APP/BUILD ==="
+            find app/build -iname "*manifest*" || true
             exit 1
           }
       - uses: actions/upload-artifact@v4
