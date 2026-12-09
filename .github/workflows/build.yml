@@ -13,6 +13,7 @@ jobs:
       - run: sed -i '/org.gradle.java.home/d' gradle.properties
       - run: echo "sdk.dir=$ANDROID_HOME" > local.properties
       - run: |
+          echo "" >> gradle.properties
           cat << 'EOF' >> gradle.properties
           weatherAPIkey=
           crashReportEndpoint=
@@ -24,6 +25,8 @@ jobs:
         with:
           name: yantra-pro-debug
           path: app/build/outputs/apk/pro/debug/*.apk
+          
+          
           
           
           
