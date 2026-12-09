@@ -21,9 +21,9 @@ jobs:
           backupPassword=
           EOF
       - run: |
-          ./gradlew assembleProDebug || {
-            echo "=== ACTUAL ERRORS ==="
-            grep -E "(^e:|error:|FAILURE:|What went wrong:)" -A 5 -B 2 app/build/ -r 2>/dev/null || true
+          ./gradlew assembleProDebug --console=plain || {
+            echo "=== REAL BUILD ERRORS ==="
+            grep -rnE "(^e:|FAILURE:|Execution failed|Unresolved reference|Cannot find|Type mismatch|No value passed)" app/src/ app/build.gradle* 2>/dev/null | head -n 40 || true
             exit 1
           }
       - uses: actions/upload-artifact@v4
