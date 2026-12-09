@@ -21,11 +21,9 @@ jobs:
           backupPassword=
           EOF
       - run: |
-          ./gradlew assembleProDebug --stacktrace || {
-            echo "=== BLAME FILE ==="
-            find app/build/intermediates/manifest_merge_blame_file -type f -exec tail -n 80 {} + || true
-            echo "=== APP BUILD GRADLE PLACEHOLDERS ==="
-            grep -rn -C 8 -i "placeholder" app/ || true
+          ./gradlew assembleProDebug || {
+            echo "=== ACTUAL ERRORS ==="
+            grep -E "(^e:|error:|FAILURE:|What went wrong:)" -A 5 -B 2 app/build/ -r 2>/dev/null || true
             exit 1
           }
       - uses: actions/upload-artifact@v4
