@@ -12,10 +12,18 @@ jobs:
       - run: chmod +x gradlew
       - run: sed -i '/org.gradle.java.home/d' gradle.properties
       - run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - run: |
+          cat << 'EOF' >> gradle.properties
+          weatherAPIkey=
+          crashReportEndpoint=
+          crashApiKey=
+          backupPassword=
+          EOF
       - run: ./gradlew assembleProDebug
       - uses: actions/upload-artifact@v4
         with:
           name: yantra-pro-debug
           path: app/build/outputs/apk/pro/debug/*.apk
+          
           
           
