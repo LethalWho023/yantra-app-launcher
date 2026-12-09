@@ -15,39 +15,20 @@ jobs:
       - run: |
           python3 - << 'EOF'
           from pathlib import Path
-          import re
 
-          for p in Path("app").rglob("build.gradle*"):
+          for p in Path("app").rglob("build.gradle"):
               text = p.read_text(encoding="utf-8")
-              entries = [
-                  'weatherAPIkey: ""',
-                  'crashReportEndpoint: ""',
-                  'crashApiKey: ""',
-                  'backupPassword: ""',
-              ]
-              if "manifestPlaceholders" in text:
-                  text = re.sub(
-                      r"(manifestPlaceholders\s*(?:\+=|=)\s*(?:mapOf\s*\(|\[))",
-                      lambda m: m.group(1) + "\n    " + ",\n    ".join(entries) + ",",
-                      text,
-                      count=1,
-                  )
-              else:
-                  block = (
-                      "\nandroid {\n"
-                      "    defaultConfig {\n"
-                      "        manifestPlaceholders += [\n"
-                      "            weatherAPIkey: \"\",\n"
-                      "            crashReportEndpoint: \"\",\n"
-                      "            crashApiKey: \"\",\n"
-                      "            backupPassword: \"\"\n"
-                      "        ]\n"
-                      "    }\n"
-                      "}\n"
-                  )
-                  text = text + block
-              p.write_text(text, encoding="utf-8")
-              print("Updated:", p)
+              hook = """
+          android.defaultConfig.manifestPlaceholders.putAll([
+              weatherAPIkey: "",
+              crashReportEndpoint: "",
+              crashApiKey: "",
+              backupPassword: ""
+          ])
+          """
+              if "android.defaultConfig.manifestPlaceholders.putAll" not in text:
+                  p.write_text(text + "\n" + hook, encoding="utf-8")
+                  print("Patched:", p)
           EOF
       - run: ./gradlew assembleProDebug --console=plain
       - uses: actions/upload-artifact@v4
