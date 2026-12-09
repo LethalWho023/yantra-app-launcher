@@ -20,11 +20,19 @@ jobs:
           crashApiKey=
           backupPassword=
           EOF
-      - run: ./gradlew assembleProDebug
+      - run: |
+          ./gradlew assembleProDebug || {
+            echo "=== ANDROID MANIFEST PLACEHOLDERS ==="
+            grep -oE '<[a-zA-Z0-9_]+>' app/src/main/AndroidManifest.xml || true
+            echo "=== MANIFEST MERGER LOGS ==="
+            find app/build -name "*manifest*merger*.txt" -exec head -n 100 {} + || true
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: yantra-pro-debug
           path: app/build/outputs/apk/pro/debug/*.apk
+          
           
           
           
